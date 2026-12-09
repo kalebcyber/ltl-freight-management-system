@@ -1,0 +1,27 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+pgpass.conf
+.pgpass
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# VS Code settings
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Database backups
+*.backup
+*.dump
+
+# Operating system files
+.DS_Store
+Thumbs.dbs
