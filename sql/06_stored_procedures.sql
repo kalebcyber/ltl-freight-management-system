@@ -82,7 +82,7 @@ BEGIN
 END;
 $$;
 
-
+COMMIT;
 -- 3. Test approval, rejection and application
 -- Roll back afterward to preserve original data.
 
