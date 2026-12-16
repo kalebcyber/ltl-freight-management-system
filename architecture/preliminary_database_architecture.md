@@ -1,3 +1,14 @@
+> **Architecture Status: Superseded**
+>
+> This document represents the original 10-table
+> preliminary database architecture.
+>
+> The implemented design was expanded to 12 tables
+> and 95 columns to support linear footage measurements,
+> accessorial pricing and enhanced revenue recovery.
+>
+> Refer to `logical_database_design.md` and
+> `database_erd.pgerd` for the implemented architecture.
 # Preliminary Database Architecture
 
 ## Project Information

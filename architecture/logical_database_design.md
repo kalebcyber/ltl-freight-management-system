@@ -1,242 +1,151 @@
 # Logical Database Design
 
-## Project Information
+## 1. Overview
 
-- Project: LTL Freight Management & Revenue Recovery System
-- Author: Kaleb Dyess
-- Date: December 9, 2026
-- Version: 1.0
-- Database: ltl_freight_db
-- Status: Logical Design
+The LTL Freight Management and Revenue Recovery System
+uses PostgreSQL to manage freight shipments, inspections,
+pricing, billing adjustments and operational audit records.
 
-## 1. Design Overview
-
-The logical database design establishes the entities, attributes, relationships, and integrity requirements necessary to support LTL freight management, shipment inspections, and revenue recovery.
-
-The database will use a relational model designed to minimize data redundancy, maintain accurate records, and support operational reporting.
+The implemented database contains 12 relational tables
+and 95 columns.
 
 ## 2. Entity Definitions
 
-| Entity | Primary Key | Business Purpose |
-|---|---|---|
-| customers | customer_id | Customer master data |
-| terminals | terminal_id | Service center information |
-| employees | employee_id | Employee and inspector information |
-| shipments | shipment_id | Master shipment records |
-| shipment_items | item_id | Individual freight item information |
-| freight_classes | freight_class_id | Freight classification reference data |
-| freight_rates | rate_id | Simulated freight pricing |
-| inspections | inspection_id | Verified freight inspection results |
-| revenue_adjustments | adjustment_id | Revenue recovery and billing corrections |
-| audit_logs | audit_id | Database change history |
+| Entity | Purpose |
+|---|---|
+| customers | Customer master data |
+| terminals | Freight terminal information |
+| employees | Employee and inspector records |
+| shipments | Shipment-level operational records |
+| shipment_items | Individual freight items and declared measurements |
+| freight_classes | Freight classification reference data |
+| freight_rates | Simulated freight classification pricing |
+| inspections | Verified freight measurements and classifications |
+| shipment_linear_measurements | Physical and weight-based linear footage |
+| accessorial_rates | Configurable accessorial pricing |
+| revenue_adjustments | Billing corrections and revenue recovery |
+| audit_logs | Database change history |
 
-## 3. Logical Attributes
+## 3. Entity Relationships
 
-### customers
+- Customers to shipments: one-to-many.
+- Terminals to employees: one-to-many.
+- Terminals to shipments: origin and destination relationships.
+- Shipments to shipment items: one-to-many.
+- Freight classes to shipment items: one-to-many.
+- Freight classes to freight rates: one-to-many.
+- Shipment items to inspections: one-to-many.
+- Employees to inspections: one-to-many.
+- Freight classes to inspections: verified classification.
+- Shipments to linear measurements: one-to-many.
+- Employees to linear measurements: optional inspector relationship.
+- Inspections to revenue adjustments: inspection-based corrections.
+- Linear measurements to revenue adjustments: linear footage corrections.
+- Freight rates to revenue adjustments: original and corrected pricing.
+- Accessorial rates to revenue adjustments: accessorial pricing.
+- Employees to revenue adjustments: review and approval relationship.
+- Audit logs maintain independent database change records.
 
-- customer_id (PK)
-- customer_name
-- contact_name
-- email
-- phone
-- city
-- state
-- created_at
+## 4. Business Rules
 
-### terminals
+### Freight Weight and Classification
 
-- terminal_id (PK)
-- terminal_code
-- terminal_name
-- city
-- state
-- created_at
+Declared freight measurements and classifications are
+compared against verified inspection records to identify
+potential billing discrepancies.
 
-### employees
+### Extreme Length
 
-- employee_id (PK)
-- terminal_id (FK)
-- first_name
-- last_name
-- job_title
-- hire_date
-- is_active
+Freight measuring 84 inches or greater qualifies for
+extreme length evaluation.
 
-### shipments
+Accessorial pricing is configurable.
 
-- shipment_id (PK)
-- pro_number
-- customer_id (FK)
-- origin_terminal_id (FK)
-- destination_terminal_id (FK)
-- shipment_date
-- delivery_date
-- shipment_status
-- created_at
+### Linear Footage
 
-### shipment_items
+- Linear shipment threshold: 15 linear feet.
+- Weight conversion: 1,000 pounds equals 1 linear foot.
+- Billable linear footage is the greater of physical
+  linear footage or weight-based linear footage.
 
-- item_id (PK)
-- shipment_id (FK)
-- freight_class_id (FK)
-- item_description
-- declared_weight
-- declared_length
-- declared_width
-- declared_height
+PostgreSQL generated columns calculate weight-based
+and billable linear footage automatically.
 
-### freight_classes
+### Revenue Recovery
 
-- freight_class_id (PK)
-- class_code
-- class_description
+Revenue adjustment amount equals corrected charge
+minus original charge.
 
-### freight_rates
+Supported adjustment types:
 
-- rate_id (PK)
-- freight_class_id (FK)
-- rate_per_cwt
-- effective_date
-- expiration_date
+- Reweigh
+- Reclassification
+- Weight and Class
+- Extreme Length
+- Linear Footage
 
-### inspections
+Adjustment statuses:
 
-- inspection_id (PK)
-- item_id (FK)
-- employee_id (FK)
-- verified_freight_class_id (FK)
-- inspection_date
-- verified_weight
-- verified_length
-- verified_width
-- verified_height
-- inspection_notes
+- Pending
+- Approved
+- Rejected
+- Applied
 
-### revenue_adjustments
+All pricing used in this project is synthetic and
+does not represent proprietary carrier tariffs.
 
-- adjustment_id (PK)
-- inspection_id (FK)
-- original_rate_id (FK)
-- corrected_rate_id (FK)
-- original_charge
-- corrected_charge
-- adjustment_status
-- reviewed_by (FK)
-- reviewed_at
-- created_at
+## 5. Database Integrity
 
-### audit_logs
+- Primary key constraints
+- Foreign key constraints
+- Unique constraints
+- Required field constraints
+- Check constraints
+- Generated columns
+- Transaction management
+- Adjustment review requirements
 
-- audit_id (PK)
-- table_name
-- record_id
-- operation_type
-- old_values
-- new_values
-- changed_by
-- changed_at
+## 6. Validation Results
 
-## 4. Entity Relationships
+All nine initial database validation tests passed:
 
-| Parent Entity | Child Entity | Cardinality |
-|---|---|---|
-| customers | shipments | One-to-many |
-| terminals | employees | One-to-many |
-| terminals | shipments (origin) | One-to-many |
-| terminals | shipments (destination) | One-to-many |
-| shipments | shipment_items | One-to-many |
-| freight_classes | shipment_items | One-to-many |
-| freight_classes | freight_rates | One-to-many |
-| shipment_items | inspections | One-to-many |
-| employees | inspections | One-to-many |
-| freight_classes | inspections | One-to-many |
-| inspections | revenue_adjustments | One-to-many |
-| freight_rates | revenue_adjustments (original rate) | One-to-many |
-| freight_rates | revenue_adjustments (corrected rate) | One-to-many |
-| employees | revenue_adjustments (reviewer) | One-to-many |
+1. Required field validation
+2. Duplicate prevention
+3. Foreign key integrity
+4. Freight classification validation
+5. Extreme length threshold
+6. Linear footage business rules
+7. Primary key integrity
+8. Generated linear footage
+9. Revenue adjustment calculation
 
-Each child record must reference a valid parent record where the relationship is mandatory.
+Temporary validation records were rolled back.
 
-Revenue adjustments may remain unreviewed until an authorized employee completes the review process.
+## 7. Architecture References
 
-Audit logs use logical record references to support auditing across multiple tables.
+- database_erd.pgerd: Implemented relational database ERD.
+- database_schema.png: Exported database table visualization.
+- preliminary_database_erd.drawio: Original 10-table design.
+- ../documentation/data_dictionary.csv: Column definitions.
+- ../sql/01_create_schema.sql: Physical database implementation.
+- ../tests/01_schema_validation.sql: Reproducible validation tests.
 
-## 5. Database Normalization
+The PNG export does not display relationship lines.
+The editable ERD and SQL schema contain the relationships.
 
-### First Normal Form (1NF)
+## 8. Implementation Status
 
-- Each column contains a single value.
-- Each table contains uniquely identifiable records.
-- Individual freight items are stored in separate rows.
-- Repeating groups are eliminated from operational tables.
+- Database schema: Complete
+- Initial database validation: Complete
+- Synthetic data generation: Pending
+- Operational SQL analytics: Pending
+- Automated billing safeguards: Pending
+- Functions, procedures and triggers: Pending
+- Security and performance optimization: Pending
 
-### Second Normal Form (2NF)
+## 9. Data Privacy
 
-- Non-key attributes depend on the entire candidate key.
-- Shipment-level information is separated from individual freight item information.
-- Employee information is maintained independently from inspection records.
+All operational records and pricing are synthetic.
+No proprietary employer or customer data is used.
 
-### Third Normal Form (3NF)
-
-- Non-key attributes do not depend on other non-key attributes.
-- Customer contact information is maintained within the customers table.
-- Terminal information is maintained independently from shipment and employee records.
-- Freight classifications and rates are maintained in dedicated reference tables.
-
-The operational database will target Third Normal Form. Historical billing snapshots and audit records are intentional exceptions where preserving historical information is necessary.
-
-## 6. Data Integrity Requirements
-
-- Every table must have a primary key.
-- Foreign keys must reference valid parent records.
-- PRO numbers must be unique.
-- Terminal codes must be unique.
-- Freight class codes must be unique.
-- Declared and verified weights must be positive.
-- Freight dimensions must be positive.
-- Freight rates must be positive.
-- Rate effective dates must precede expiration dates when an expiration date exists.
-- Shipment delivery dates cannot precede shipment dates.
-- Inspection dates cannot precede the associated shipment date.
-- Approved adjustments must include reviewer information.
-- Historical operational records must be protected against unintended deletion.
-
-Cross-table business rules will be enforced through appropriate database logic and validation.
-
-## 7. Revenue Recovery Design
-
-Revenue recovery calculations will compare declared shipment item information against verified inspection information.
-
-The simplified freight rating model will calculate charges using weight in hundredweight (CWT) and the applicable simulated freight rate.
-
-Original Charge = (Declared Weight / 100) x Original Rate
-
-Corrected Charge = (Verified Weight / 100) x Corrected Rate
-
-Revenue Adjustment = Corrected Charge - Original Charge
-
-Positive adjustments represent potential additional revenue. Negative adjustments represent potential billing credits.
-
-Calculated charges will be rounded to two decimal places. Historical charge values will be preserved for auditing purposes.
-
-Repeated inspections must not result in duplicate billing recovery. Adjustment approval and supersession rules will be defined during implementation.
-
-This model is intended for simulation and does not represent a complete commercial LTL pricing engine.
-
-## 8. Design Decisions
-
-- Use surrogate primary keys for operational entities.
-- Maintain PRO numbers as unique business identifiers.
-- Separate shipment headers from individual freight items.
-- Record inspections at the freight item level.
-- Preserve declared information independently from verified inspection information.
-- Maintain historical freight rates using effective dates.
-- Calculate revenue adjustments from stored original and corrected charges.
-- Preserve audit history independently from operational records.
-- Use restrictive deletion rules for historical operational data.
-
-## 9. Next Phase
-
-The logical database design will serve as the foundation for the detailed entity relationship diagram and physical PostgreSQL schema.
-
-Column data types, nullability, default values, constraints, indexing strategies, and database programming requirements will be finalized during physical implementation.
+Author: Kaleb Dyess

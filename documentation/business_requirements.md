@@ -1,130 +1,194 @@
-# Business and Functional Requirements
+# Business Requirements
 
-## Project Information
+## 1. Project Overview
 
-- Project: LTL Freight Management & Revenue Recovery System
-- Author: Kaleb Dyess
-- Date: December 8, 2026
-- Version: 1.0
-- Status: Draft
+The LTL Freight Management and Revenue Recovery System
+is designed to support less-than-truckload transportation
+operations, freight auditing, billing accuracy and
+revenue recovery.
 
-## 1. Business Background
+The system centralizes shipment information, freight
+inspections, pricing and billing adjustments within
+a PostgreSQL relational database.
 
-This project represents a fictional Less-Than-Truckload (LTL) transportation company operating across multiple service centers. The company transports freight for commercial customers and relies on accurate shipment information, freight classifications, weight measurements, and billing processes to maintain operational efficiency and profitability.
+## 2. Business Objectives
 
-The proposed system centralizes shipment, inspection, and revenue recovery data within a PostgreSQL relational database.
-
-## 2. Problem Statement
-
-Inaccurate shipment weights, incorrect freight classifications, and inconsistent billing information can result in revenue loss, operational inefficiencies, and customer billing disputes.
-
-Without a centralized system, identifying discrepancies, tracking inspections, and measuring revenue recovery performance can require significant manual effort.
-
-The proposed database will provide a structured and reliable method for identifying, documenting, and analyzing these discrepancies.
-
-## 3. Business Objectives
-
-- Centralize freight and inspection records.
-- Identify shipment weight and classification discrepancies.
+- Centralize freight and shipment information.
+- Improve shipment data accuracy.
+- Identify weight and classification discrepancies.
+- Detect extreme length and linear footage shipments.
 - Calculate potential revenue recovery.
-- Improve shipment and billing data accuracy.
+- Reduce revenue leakage caused by inaccurate billing.
 - Monitor terminal and inspector performance.
 - Support operational and management reporting.
-- Maintain an auditable history of revenue adjustments.
+- Maintain database integrity and accountability.
 
-## 4. Stakeholders
+## 3. Functional Requirements
 
-| Stakeholder | Business Responsibility |
+### FR-01: Customer and Terminal Management
+
+- Maintain customer master data.
+- Maintain terminal locations and identifiers.
+- Associate employees with freight terminals.
+
+### FR-02: Shipment Management
+
+- Maintain unique PRO numbers.
+- Record shipment origin and destination.
+- Track shipment and delivery dates.
+- Maintain shipment status.
+- Record freight items, pallet counts, dimensions,
+  declared weight and freight classification.
+
+### FR-03: Freight Inspection Management
+
+- Record verified freight weight and dimensions.
+- Record verified pallet counts and classification.
+- Associate inspections with responsible employees.
+- Identify discrepancies between declared and
+  verified shipment information.
+
+### FR-04: Extreme Length Detection
+
+- Identify freight measuring 84 inches or greater.
+- Support configurable extreme length charges.
+- Calculate potential accessorial revenue recovery.
+
+### FR-05: Linear Footage Management
+
+- Record physical shipment linear footage.
+- Record total shipment weight.
+- Convert every 1,000 pounds into one linear foot.
+- Calculate billable linear footage using the greater
+  of physical or weight-based linear footage.
+- Identify shipments meeting the 15-linear-foot
+  threshold.
+- Support configurable linear footage pricing.
+
+### FR-06: Freight Pricing
+
+- Maintain freight classification rates.
+- Maintain accessorial rates.
+- Support effective and expiration dates.
+- Support flat-rate and per-linear-foot charges.
+- Use synthetic pricing for all calculations.
+
+### FR-07: Revenue Recovery
+
+- Calculate original and corrected freight charges.
+- Calculate the difference between both charges.
+- Support the following adjustment types:
+  - Reweigh
+  - Reclassification
+  - Weight and Class
+  - Extreme Length
+  - Linear Footage
+- Track adjustment review and approval status.
+- Prevent duplicate billing adjustments.
+- Maintain adjustment history.
+
+### FR-08: Operational Reporting
+
+- Report freight inspection activity.
+- Analyze weight and classification discrepancies.
+- Calculate potential and approved revenue recovery.
+- Monitor terminal performance.
+- Monitor employee inspection performance.
+- Identify extreme length and linear footage trends.
+
+### FR-09: Database Auditing
+
+- Record database insert, update and delete activity
+  for designated operational tables.
+- Maintain previous and updated record values.
+- Record responsible database users and timestamps.
+
+### FR-10: Synthetic Data Management
+
+- Generate 10,000 synthetic freight shipments.
+- Generate associated customers, terminals, employees,
+  freight items, inspections and pricing records.
+- Import synthetic data using Python and SQL.
+- Validate imported records and relationships.
+
+## 4. Non-Functional Requirements
+
+### NFR-01: Data Integrity
+
+- Primary and foreign key constraints.
+- Unique and required field constraints.
+- Business rule validation.
+- Transaction management.
+
+### NFR-02: Database Security
+
+- Role-based database permissions.
+- Least-privilege access.
+- Restricted administrative operations.
+- Database activity auditing.
+
+### NFR-03: Performance
+
+- Appropriate database indexing.
+- Efficient SQL queries.
+- Query execution plan analysis.
+- Support for operational reporting workloads.
+
+### NFR-04: Maintainability
+
+- Organized SQL and Python source files.
+- Reusable database functions and procedures.
+- Documented database architecture.
+- Reproducible validation scripts.
+- Professional GitHub documentation.
+
+### NFR-05: Data Privacy
+
+- Use exclusively synthetic operational data.
+- Exclude proprietary employer and customer records.
+- Exclude confidential freight pricing and tariffs.
+- Protect database credentials.
+
+## 5. Business Rules
+
+| Rule | Requirement |
 |---|---|
-| W&R Inspectors | Inspect shipments and document discrepancies. |
-| Terminal Managers | Monitor service center performance. |
-| Billing Department | Review and process billing adjustments. |
-| Operations Management | Evaluate operational efficiency and revenue recovery. |
-| Systems Analysts | Maintain data quality and support system improvements. |
-| Database Administrators | Manage database security, availability, and performance. |
+| BR-01 | Each shipment must have a unique PRO number. |
+| BR-02 | Extreme length threshold is 84 inches. |
+| BR-03 | Linear shipment threshold is 15 linear feet. |
+| BR-04 | 1,000 pounds equals one weight-based linear foot. |
+| BR-05 | Billable linear footage uses the greater of physical or weight-based footage. |
+| BR-06 | Revenue adjustment equals corrected charge minus original charge. |
+| BR-07 | Verified linear measurements require an employee identifier. |
+| BR-08 | Reviewed adjustments require reviewer information and a review timestamp. |
+| BR-09 | Billing adjustments must use appropriate pricing and verified supporting records. |
+| BR-10 | Duplicate billing adjustments must be prevented. |
 
-## 5. Functional Requirements
+## 6. Project Success Criteria
 
-- FR-001: Maintain customer, employee, and terminal records.
-- FR-002: Store shipments using unique PRO numbers.
-- FR-003: Record shipment items, declared weights, dimensions, and freight classifications.
-- FR-004: Maintain freight classification and simulated rate information.
-- FR-005: Record inspection results and verified shipment information.
-- FR-006: Identify differences between declared and verified shipment information.
-- FR-007: Calculate potential revenue adjustments using simulated freight rates.
-- FR-008: Track revenue adjustment review and approval status.
-- FR-009: Generate terminal and inspector performance reports.
-- FR-010: Generate shipment discrepancy and revenue recovery reports.
-- FR-011: Maintain audit records for designated database changes.
-- FR-012: Restrict database access according to assigned user roles.
+- Functional 12-table PostgreSQL database.
+- Successful import of 10,000 synthetic shipments.
+- Accurate freight discrepancy detection.
+- Accurate revenue recovery calculations.
+- Functional SQL views, functions, procedures and triggers.
+- Database security and performance optimization.
+- Successful integrity and business rule testing.
+- Complete architecture and technical documentation.
+- Professional GitHub portfolio presentation.
 
-## 6. Non-Functional Requirements
+## 7. Project Scope and Limitations
 
-- NFR-001: Maintain data integrity through primary keys, foreign keys, and database constraints.
-- NFR-002: Support a minimum of 10,000 synthetic shipment records.
-- NFR-003: Improve frequently executed queries through appropriate indexing.
-- NFR-004: Implement role-based database access controls.
-- NFR-005: Protect sensitive configuration information from public repository exposure.
-- NFR-006: Support transaction rollback and error handling.
-- NFR-007: Maintain consistent database naming conventions.
-- NFR-008: Provide reproducible installation and database initialization instructions.
-- NFR-009: Validate system functionality through documented testing.
+This system is a simulated LTL freight management
+environment designed to demonstrate supply chain
+systems and database engineering competencies.
 
-## 7. Business Rules
+Freight pricing is simplified and configurable.
+Physical linear footage is supplied as measurement
+data rather than calculated through trailer loading
+optimization.
 
-- BR-001: Every shipment must have a unique PRO number.
-- BR-002: Every shipment must be associated with a valid customer.
-- BR-003: Shipment origin and destination terminals must exist in the database.
-- BR-004: Shipment weights and dimensions must contain valid positive values.
-- BR-005: Every inspection must reference an existing shipment and authorized inspector.
-- BR-006: Original shipment information must remain available for comparison with verified inspection results.
-- BR-007: Revenue adjustments must reference documented inspection results.
-- BR-008: Revenue adjustments must be reviewed before being marked as approved.
-- BR-009: Designated database changes must be recorded for auditing purposes.
-- BR-010: Freight classifications and rates must reference valid database records.
+These requirements describe the intended final system.
+Implementation and testing status are tracked separately
+in the project documentation.
 
-## 8. Project Scope
-
-### In Scope
-
-- PostgreSQL relational database development
-- Synthetic freight data generation
-- Shipment and inspection management
-- Freight discrepancy identification
-- Revenue recovery calculations
-- Operational reporting
-- Database views, functions, procedures, and triggers
-- Role-based access controls
-- Database performance optimization
-- System testing and technical documentation
-
-### Out of Scope
-
-- Live carrier system integration
-- Production customer or employee information
-- Real customer billing transactions
-- Full commercial transportation management system functionality
-- Complete commercial freight rating and tariff calculations
-- Production deployment
-
-## 9. Assumptions and Constraints
-
-- All project data will be synthetic.
-- No proprietary employer or customer information will be used.
-- Freight rates and revenue calculations will use simplified simulation models.
-- The system will operate within a local PostgreSQL development environment.
-- Enterprise integrations and dashboard development will be addressed in subsequent portfolio projects.
-
-## 10. Acceptance Criteria
-
-The project will be considered complete when:
-
-- All defined database tables and relationships are implemented.
-- At least 10,000 synthetic shipment records are successfully loaded.
-- Shipment discrepancies are accurately identified.
-- Simulated revenue adjustments produce validated results.
-- Operational and management reports execute successfully.
-- Database constraints and access controls pass documented tests.
-- Query performance is evaluated and documented.
-- Technical documentation and implementation instructions are completed.
-- The project can be reproduced using the GitHub repository.
+Author: Kaleb Dyess
